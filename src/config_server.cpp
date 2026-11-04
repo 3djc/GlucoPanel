@@ -181,7 +181,8 @@ static const char* EDITOR_CSS = R"HTML(
 #dash{position:relative;aspect-ratio:5/3;border:2px solid #222;border-radius:8px;background:#fff;overflow:hidden}
 #dash .band{position:absolute;left:.75%;top:2%;width:98.5%;height:27%;background:#e2e2e2;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr)}
 #dash .mid{position:absolute;left:0;top:33%;width:100%;height:33%;display:grid;grid-template-columns:repeat(3,1fr)}
-#dash .bot{position:absolute;left:0;top:68%;width:100%;height:30%}
+#dash .bot{position:absolute;left:0;top:68%;width:100%;height:30%;display:grid;grid-template-columns:repeat(3,1fr)}
+.bmode{margin:.5rem 0}.bmode label{display:inline;margin-right:.5rem}
 .c,.pv{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
 .c{border:0;background:none;padding:0;margin:0;cursor:pointer;height:100%;width:100%;font:inherit;color:#000;position:relative}
 .band .c+.c{border-left:1px solid #444}
@@ -202,15 +203,15 @@ static const char* EDITOR_CSS = R"HTML(
 .fr{display:flex;flex-direction:column-reverse;gap:2cqw;width:37cqw}
 .fr u{display:block;height:6.5cqw;border:1cqw solid #000;border-radius:2cqw;text-decoration:none}.fr u.f{background:#000}
 .gr{width:100%;height:100%}
-.tg{display:flex;width:100%;height:100%}.tg>div{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}.tgc{width:30%}.tgg{width:70%}
 )HTML";
 
 static const char* EDITOR_JS = R"HTML(
 (function(){
-const K=['blk_tl','blk_tm','blk_tr','blk_ml','blk_mc','blk_mr','blk_bottom'];
+const K=['blk_tl','blk_tm','blk_tr','blk_ml','blk_mc','blk_mr','blk_bottom','blk_bl','blk_bc','blk_br'];
+const bm=document.querySelector('[name=bottom_mode]');
 const sel=K.map(k=>document.querySelector('[name='+k+']'));
 const dash=document.getElementById('dash'),pal=document.getElementById('pal'),fb=document.getElementById('blkfb');
-if(!dash||sel.some(x=>!x))return;
+if(!dash||!bm||sel.some(x=>!x))return;
 fb.style.display='none';
 const unit=document.querySelector('[name=unit]');
 function pv(t){
@@ -231,7 +232,6 @@ function pv(t){
  case 'cv':return '<i class=cap>'+L.var+' 16 h</i><b class=num>28%</b><i class=cap>'+L.sd+' '+(mm?'2.1':'38')+'</i>';
  case 'hba1c':return '<i class=cap>'+L.hba+'</i><b class=num>'+(PCT?'6.4%':'46 mmol/mol')+'</b><i class=cap>'+L.over.replace('%d',14)+'</i>';
  case 'graph':return '<svg class=gr viewBox="0 0 200 60" preserveAspectRatio="none"><rect x="14" y="20" width="182" height="22" fill="#ddd"/><path d="M14 8V54H196" fill="none" stroke="#000" stroke-width="1.5"/><path d="M14 20H196M14 42H196" stroke="#000" stroke-width=".6" stroke-dasharray="3 3"/><path d="M16 46C40 50 60 40 85 34S130 14 150 22 180 34 190 30" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><circle cx="190" cy="30" r="3.4"/></svg>';
- case 'timegraph':return '<div class=tg><div class=tgc>'+pv('clock')+'</div><div class=tgg>'+pv('graph')+'</div></div>';
  default:return '<span class=none>'+L.empty+'</span>';}
 }
 const names=sel.map(s=>s.previousElementSibling.textContent);
@@ -239,6 +239,13 @@ dash.innerHTML='<div class=band></div><div class=mid></div><div class=bot></div>
 const parts=[dash.querySelector('.band'),dash.querySelector('.mid'),dash.querySelector('.bot')];
 const cells=sel.map((s,i)=>{const b=document.createElement('button');b.type='button';b.className='c';b.title=names[i];
  b.onclick=()=>choose(i);parts[i<3?0:i<6?1:2].appendChild(b);return b;});
+function layoutBottom(){const three=bm.value=='three';cells[6].style.display=three?'none':'';cells[6].style.gridColumn='1/-1';
+ for(let i=7;i<10;i++)cells[i].style.display=three?'':'none';}
+const bmw=document.createElement('div');bmw.className='bmode';
+const bml=document.createElement('label');bml.textContent=bm.previousElementSibling.textContent;
+const bms=bm.cloneNode(true);bms.removeAttribute('name');bms.value=bm.value;
+bms.onchange=()=>{bm.value=bms.value;layoutBottom();};
+bmw.appendChild(bml);bmw.appendChild(bms);pal.parentNode.insertBefore(bmw,pal);
 function paint(i){cells[i].innerHTML=pv(sel[i].value)+'<span class=tag>'+names[i]+'</span>';}
 function paintAll(){sel.forEach((_,i)=>paint(i));}
 function choose(i){
@@ -252,7 +259,7 @@ function choose(i){
 }
 if(unit)unit.addEventListener('change',paintAll);
 const hu0=document.querySelector('[name=hba1c_unit]');if(hu0)hu0.addEventListener('change',paintAll);
-paintAll();
+paintAll();layoutBottom();
 pal.innerHTML='<p class=hint style="grid-column:1/-1">'+L.tap+'</p>';
 })();
 )HTML";
@@ -343,7 +350,7 @@ static void handleRoot() {
       h += String("<input type='") + f.type + "' name='" + f.key + "' value='" + esc(cur) + "'>";
     }
     if (grouped) h += "</div>";
-    if (!strcmp(f.key, "blk_bottom")) h += "</div>";  // end of #blkfb
+    if (!strcmp(f.key, "blk_br")) h += "</div>";  // end of #blkfb
   }
   h += String("<button>") + T("Save") + "</button></form>";
   char refresh[160];

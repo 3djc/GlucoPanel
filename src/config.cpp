@@ -53,7 +53,11 @@ const ConfigField CONFIG_FIELDS[] = {
   {"blk_ml", "Middle row, left", "select", "", BLOCK_OPTIONS, "clock"},
   {"blk_mc", "Middle row, centre", "select", "", BLOCK_OPTIONS, "value"},
   {"blk_mr", "Middle row, right", "select", "", BLOCK_OPTIONS, "fresh"},
-  {"blk_bottom", "Bottom row", "select", "", "graph:Glucose graph (3 h)|timegraph:Time and glucose graph|none:Empty", "graph"},
+  {"bottom_mode", "Bottom row layout", "select", "", "one:One block|three:Three blocks", "one"},
+  {"blk_bottom", "Bottom row", "select", "", "graph:Glucose graph (3 h)|none:Empty", "graph"},  // the one block
+  {"blk_bl", "Bottom row, left", "select", "", BLOCK_OPTIONS, "clock"},  // the three blocks
+  {"blk_bc", "Bottom row, centre", "select", "", BLOCK_OPTIONS, "tir"},
+  {"blk_br", "Bottom row, right", "select", "", BLOCK_OPTIONS, "avg"},
 };
 const int CONFIG_FIELD_COUNT = sizeof(CONFIG_FIELDS) / sizeof(CONFIG_FIELDS[0]);
 

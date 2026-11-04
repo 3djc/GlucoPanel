@@ -176,7 +176,12 @@ const Entry TABLE[] = {
     {"Lowest and highest", {"Minimum et maximum", "Niedrigster und höchster Wert", "Minimo e massimo", "Mínimo y máximo"}},
     {"Variability (CV)", {"Variabilité (CV)", "Variabilität (CV)", "Variabilità (CV)", "Variabilidad (CV)"}},
     {"Glucose graph (3 h)", {"Courbe de glycémie (3 h)", "Glukosekurve (3 Std.)", "Grafico glicemico (3 h)", "Gráfico de glucosa (3 h)"}},
-    {"Time and glucose graph", {"Heure et courbe de glycémie", "Uhrzeit und Glukosekurve", "Ora e grafico glicemico", "Hora y gráfico de glucosa"}},
+    {"Bottom row layout", {"Disposition de la rangée du bas", "Aufbau der unteren Reihe", "Disposizione della riga in basso", "Disposición de la fila inferior"}},
+    {"One block", {"Un bloc", "Ein Block", "Un blocco", "Un bloque"}},
+    {"Three blocks", {"Trois blocs", "Drei Blöcke", "Tre blocchi", "Tres bloques"}},
+    {"Bottom row, left", {"Rangée du bas, gauche", "Untere Reihe, links", "Riga in basso, sinistra", "Fila inferior, izquierda"}},
+    {"Bottom row, centre", {"Rangée du bas, centre", "Untere Reihe, Mitte", "Riga in basso, centro", "Fila inferior, centro"}},
+    {"Bottom row, right", {"Rangée du bas, droite", "Untere Reihe, rechts", "Riga in basso, destra", "Fila inferior, derecha"}},
     // ---- web page: texts ----
     {"Saved.", {"Enregistré.", "Gespeichert.", "Salvato.", "Guardado."}},
     {"Save", {"Enregistrer", "Speichern", "Salva", "Guardar"}},
