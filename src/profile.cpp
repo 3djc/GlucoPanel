@@ -38,13 +38,13 @@ const Metrics M = {
     140, 200,                 // middle row
     340, 140,                 // graph: the rest of the screen
     320,                      // middle column (the glucose value); the sides are 240 each
-    458, 10,                  // error strip (drawn over the bottom of the graph)
+    454, 10,                  // error strip (drawn over the bottom of the graph)
     150,                      // tallH
     130, 112,                 // arrow box, length
     140, 100, 98, 5, 3, 5,    // freshness bar
     56, 14, 10, 26,           // graph margins
     4, 3, 7, 6, 9, 30, 7, 4,  // graph strokes and labels
-    &font_ui_16, &font_ui_16, &font_ui_24, &font_ui_32, &font_ui_48, &font_big_128, &font_big_96,
+    &font_ui_16, &font_ui_20, &font_ui_24, &font_ui_32, &font_ui_48, &font_big_128, &font_big_96,
     &font_ui_72, &font_big_144,
     280,
 };

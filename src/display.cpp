@@ -67,7 +67,7 @@ lv_obj_t* batteryRect(lv_obj_t* parent, int x, int y, int w, int h, int radius) 
 }
 
 void buildBattery(lv_obj_t* scr) {
-  const int W = 32, H = 16, NUB_W = 3, NUB_H = 7, MARGIN = 8, PAD = 3, LABEL_W = 44;
+  const int W = 32, H = 16, NUB_W = 3, NUB_H = 7, MARGIN = 8, PAD = 3, LABEL_W = 64;
   int x = SCREEN_W - MARGIN - NUB_W - W, y = MARGIN;
   lv_obj_t* body = bat.body = batteryRect(scr, x, y, W, H, 3);  // the outline
   lv_obj_set_style_bg_opa(body, LV_OPA_TRANSP, 0);

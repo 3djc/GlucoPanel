@@ -9,6 +9,7 @@
 // UI text: Montserrat Medium, ASCII + Latin-1 (48 px: ASCII only, it only shows numbers).
 LV_FONT_DECLARE(font_ui_14);
 LV_FONT_DECLARE(font_ui_16);
+LV_FONT_DECLARE(font_ui_20);
 LV_FONT_DECLARE(font_ui_24);
 LV_FONT_DECLARE(font_ui_32);
 LV_FONT_DECLARE(font_ui_48);
