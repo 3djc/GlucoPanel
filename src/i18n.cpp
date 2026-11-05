@@ -209,6 +209,14 @@ const char* MONTHS[5][12] = {
     {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
 };
 
+const char* WEEKDAYS[5][7] = {  // Sunday first, like tm_wday
+    {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"},
+    {"dim", "lun", "mar", "mer", "jeu", "ven", "sam"},
+    {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"},
+    {"dom", "lun", "mar", "mer", "gio", "ven", "sab"},
+    {"dom", "lun", "mar", "mié", "jue", "vie", "sáb"},
+};
+
 }  // namespace
 
 void i18nReload() {
@@ -229,7 +237,7 @@ const char* T(const char* en) {
 }
 
 String i18nDate(const struct tm& t) {
-  char buf[24];
-  snprintf(buf, sizeof(buf), lang == LANG_DE ? "%d. %s" : "%d %s", t.tm_mday, MONTHS[lang][t.tm_mon]);
+  char buf[40];
+  snprintf(buf, sizeof(buf), lang == LANG_DE ? "%s %d. %s" : "%s %d %s", WEEKDAYS[lang][t.tm_wday % 7], t.tm_mday, MONTHS[lang][t.tm_mon]);
   return buf;
 }

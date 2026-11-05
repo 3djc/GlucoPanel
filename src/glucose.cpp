@@ -579,7 +579,8 @@ static FetchResult fetchLibre() {
 
 void glucoseInit() {
 #ifdef ARDUINO
-  configTime(0, 0, "pool.ntp.org", "time.google.com");
+  // configTime() would reset TZ to UTC (an hour off in winter): keep the zone chosen in the settings.
+  configTzTime(cfgGet("tz").c_str(), "pool.ntp.org", "time.google.com");
 #endif
 }
 

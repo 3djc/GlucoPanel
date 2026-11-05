@@ -164,6 +164,7 @@ static String editorTexts() {
   struct tm sample = {};
   sample.tm_mday = 17;
   sample.tm_mon = 9;
+  sample.tm_wday = 6;
   String d = i18nDate(sample);
   return String("const L={vs1:'") + jsq(T("vs last")) + "',vs15:'" + jsq(T("vs 15 min")) + "',vs30:'" + jsq(T("vs 30 min")) + "',rt:'" + jsq(T("reading time")) +
          "',ra:'" + jsq(T("reading age")) + "',min:'" + jsq(T("%d min")) + "',avg:'" + jsq(T("average")) + "',inr:'" + jsq(T("in range")) +
