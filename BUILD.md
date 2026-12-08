@@ -21,6 +21,9 @@ pio run -e reterminal_e1001 -t upload     # build and flash
 pio run -e jc3248w535                     # build for the JC3248W535
 pio run -e jc3248w535 -t upload           # build and flash
 
+pio run -e jc1060p470                     # build for the JC1060P470
+pio run -e jc1060p470 -t upload           # build and flash
+
 pio device monitor                        # serial output, 115200 baud
 ```
 
@@ -34,6 +37,14 @@ PlatformIO finds the serial port by itself; pass `--upload-port` if it does not.
 - The display is pushed as a full frame (~50 ms); some batches of this panel ignore partial window updates. Touch is read over I2C (address 0x3B); a touch counts as released after 150 ms without a point.
 - Pins: display QSPI 45, 47, 21, 48, 40, 39, backlight 1, touch SDA 4, SCL 8, INT 11, RST 12.
 
+## Notes for the JC1060P470
+
+- ESP32-P4 (revision 3 or later) with a 1024×600 JD9165 panel on MIPI-DSI (`src/panel_jd9165.cpp`) and a GT911 touch controller (`src/touch_gt911.cpp`). It is built with `UI_PROFILE_LCD` plus `BOARD_JC1060P470`.
+- The panel timings (56 MHz pixel clock, 850 Mbps lanes) matter: other values flickered, showed wrong colours or corrupted the picture. The init sequence (`src/jd9165_v2.h`) is the one for the "V2" panel.
+- The P4 has no radio. WiFi goes through the on-board ESP32-C6 over SDIO (ESP-Hosted; the pins are set in `src/wifi_setup.cpp`). The C6 has its own firmware, separate from GlucoPanel.
+- With ESP-Hosted the Arduino core keeps WiFi settings in RAM only, so on this board the panel saves the network chosen in the setup portal in its own flash (`src/wifi_setup.cpp`).
+- Pins: backlight 23, display reset 0, touch SDA 7, SCL 8; C6: CLK 18, CMD 19, D0-D3 14-17, reset 54.
+
 `src/driver.h` selects the board and screen for the Seeed_GFX library (`BOARD_SCREEN_COMBO 520` = reTerminal E1001). For other boards see the [Seeed ePaper + PlatformIO guide](https://wiki.seeedstudio.com/epaper_work_with_platformio/).
 
 ## Simulator
@@ -44,6 +55,7 @@ The `sim` environment builds the same `src/` code for your computer, with an SDL
 brew install sdl2            # macOS, once
 pio run -e sim -t exec        # e-paper profile (800x480)
 pio run -e sim_lcd -t exec    # colour LCD profile (480x320, click = touch)
+pio run -e sim_p4 -t exec     # colour LCD profile at 1024x600 (JC1060P470)
 ```
 
 - The window is 800×480. **Esc** or closing it quits.
@@ -79,7 +91,7 @@ The sim runs the same LVGL UI code as the device; only the panel (an SDL window)
 ## Source layout
 
 ```
-platformio.ini      environments: reterminal_e1001, jc3248w535 (devices), sim, sim_lcd (SDL2)
+platformio.ini      environments: reterminal_e1001, jc3248w535, jc1060p470 (devices), sim, sim_lcd, sim_p4 (SDL2)
 include/lv_conf.h   LVGL configuration (device and sim)
 src/
   main.cpp          setup/loop
@@ -92,6 +104,7 @@ src/
   lvgl_port.*       LVGL <-> panel glue: e-paper: black/white + dither, full/partial refresh policy; LCD: frame push
   panel.h, panel_axs15231b.cpp   LCD panel interface and the JC3248W535 driver (QSPI, backlight)
   touch.h, touch_axs15231b.cpp   touch interface and the JC3248W535 driver (I2C)
+  panel_jd9165.cpp, touch_gt911.cpp   the same two drivers for the JC1060P470
   input.*           one input layer: buttons (e-paper) or touch (LCD) -> tap / hold
   ui.*              LVGL helpers and the WiFi screens (QR codes, prompts)
   graph.*           glucose graph widget (line, low/high band, hour ticks)
@@ -156,7 +169,7 @@ LibreLinkUp and Dexcom Share are unofficial APIs and can change without notice. 
 
 ## Making a release
 
-Pushing a tag such as `v1.0.0` runs `.github/workflows/release.yml`, which builds both environments and publishes the images on GitHub.
+Pushing a tag such as `v1.0.0` runs `.github/workflows/release.yml`, which builds the three device environments and publishes the images on GitHub.
 
 ```sh
 git tag v1.0.0 && git push --tags
@@ -177,11 +190,11 @@ The keys are the PlatformIO environment names, which is what `BOARD_ID` is in th
 
 ## Over-the-air updates
 
-`src/ota.cpp`. Both boards have two app slots (`app0`, `app1`); an update is written to the idle one and the bootloader switches to it, so the running firmware is never touched while downloading.
+`src/ota.cpp`. All boards have two app slots (`app0`, `app1`); an update is written to the idle one and the bootloader switches to it, so the running firmware is never touched while downloading.
 
 - `otaCheck()` fetches the manifest; `otaInstall()` streams the image into the idle slot while hashing it, and only finishes the update if the size and SHA-256 match. The update URL must start with `https://github.com/`.
 - Rollback: the Arduino core's libraries are built with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. `ota.cpp` replaces the core's weak `verifyRollbackLater()` (it needs C linkage) so that a new firmware stays "pending" until `otaTick()` confirms it after 60 s of uptime; a restart before that goes back to the old one.
 - Schedule (`autoUpdate()`): the first check 90 s after start, then every 24 h and when the install hour (`update_hour`, local time) begins; one install attempt per night, at most 3 per version (`ota_fv` / `ota_fn` in NVS).
-- Test with two tags: flash a build of `v0.0.1` over USB, publish `v0.0.2`, then use **Check for updates** and **Install now** on the settings page. The two device environments share one PlatformIO framework folder with different versions, so building one after the other can fail until `pio pkg install -e <env>` repairs it (a local issue; CI builds each on its own machine).
+- Test with two tags: flash a build of `v0.0.1` over USB, publish `v0.0.2`, then use **Check for updates** and **Install now** on the settings page. The device environments share one PlatformIO framework folder with different versions, so building one after the other can fail until `pio pkg install -e <env>` repairs it (a local issue; CI builds each on its own machine).
 
 The workflow can also be started by hand from the Actions tab to check that the build works without publishing.

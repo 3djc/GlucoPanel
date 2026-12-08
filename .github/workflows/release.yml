@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v1.0.0 to build both firmwares and publish them as a GitHub release.
+# Push a tag such as v1.0.0 to build the firmwares and publish them as a GitHub release.
 # "Run workflow" (manual) builds them without publishing, to check that the build works.
 on:
   push:
@@ -17,6 +17,8 @@ jobs:
             name: glucopanel-reterminal-e1001
           - env: jc3248w535
             name: glucopanel-jc3248w535
+          - env: jc1060p470
+            name: glucopanel-jc1060p470
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,6 +66,7 @@ jobs:
           | --- | --- | --- |
           | Seeed reTerminal E1001 | `glucopanel-reterminal-e1001-full.bin` | `glucopanel-reterminal-e1001-update.bin` |
           | Guition JC3248W535 | `glucopanel-jc3248w535-full.bin` | `glucopanel-jc3248w535-update.bin` |
+          | Guition JC1060P470 | `glucopanel-jc1060p470-full.bin` | `glucopanel-jc1060p470-update.bin` |
 
           Not a medical device: do not use it for treatment decisions. Licensed under PolyForm Noncommercial 1.0.0.
           NOTES

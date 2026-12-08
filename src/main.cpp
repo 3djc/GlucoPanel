@@ -166,8 +166,13 @@ static void powerTick() {
 #endif
 
 void setup() {
+#ifndef CONFIG_IDF_TARGET_ESP32P4  // the P4 already runs at its full speed, which is above 240 MHz
   setCpuFrequencyMhz(240);  // full speed: faster start and redraws; the power is saved by the light sleep between minutes (powerTick)
+#endif
   Serial.begin(115200);
+#if defined(ARDUINO) && defined(BOARD_JC1060P470)
+  Serial.setTxTimeoutMs(0);  // never wait for a USB host that is not reading
+#endif
   Serial.printf("GlucoPanel %s (%s)\n", FW_VERSION, BOARD_ID);
   i18nReload();  // the saved language applies from the first screen
   portBegin();

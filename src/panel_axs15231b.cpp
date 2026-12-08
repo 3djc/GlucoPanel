@@ -3,7 +3,7 @@
 // driven through a full-size canvas (in PSRAM) that is pushed whole: some batches of this panel ignore
 // window-address commands, so partial updates cannot be relied on. The canvas also does the rotation to
 // landscape (480x320), which the panel has no hardware for.
-#if defined(ARDUINO) && defined(UI_PROFILE_LCD)
+#if defined(ARDUINO) && defined(UI_PROFILE_LCD) && !defined(BOARD_JC1060P470)
 #include "panel.h"
 #include <Arduino.h>
 #include <Arduino_GFX_Library.h>

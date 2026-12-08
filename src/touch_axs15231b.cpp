@@ -1,6 +1,6 @@
 // Capacitive touch of the Guition JC3248W535: the AXS15231B reports touches over I2C (device only).
 // Protocol and mapping confirmed with tools/bringup_jc3248w535.
-#if defined(ARDUINO) && defined(UI_PROFILE_LCD)
+#if defined(ARDUINO) && defined(UI_PROFILE_LCD) && !defined(BOARD_JC1060P470)
 #include "touch.h"
 #include <Arduino.h>
 #include <Wire.h>

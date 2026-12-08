@@ -2,8 +2,8 @@
 #include <lvgl.h>
 
 // Target profiles. The default is the e-paper reTerminal E1001 (800x480, black and white); building with
-// -DUI_PROFILE_LCD selects the colour LCD of the Guition JC3248W535 (480x320, touch). Every size that depends
-// on the screen lives in one table per profile (profile.cpp), so the drawing code has no screen-specific
+// -DUI_PROFILE_LCD selects the colour LCD of the Guition JC3248W535 (480x320, touch), and adding
+// -DBOARD_JC1060P470 the 7" one of the Guition JC1060P470 (1024x600). Every size that depends on the screen lives in one table per profile (profile.cpp), so the drawing code has no screen-specific
 // numbers. The e-paper values were measured on the rendered screen; the LCD ones are tuned in the simulator.
 struct Metrics {
   int screenW, screenH;

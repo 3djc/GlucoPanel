@@ -1,7 +1,37 @@
 #include "profile.h"
 #include "ui.h"
 
-#ifdef UI_PROFILE_LCD
+#if defined(BOARD_JC1060P470)
+
+LV_FONT_DECLARE(font_big_128);
+LV_FONT_DECLARE(font_big_160);
+LV_FONT_DECLARE(font_big_184);
+LV_FONT_DECLARE(font_ui_20);
+LV_FONT_DECLARE(font_ui_24);
+LV_FONT_DECLARE(font_ui_32);
+LV_FONT_DECLARE(font_ui_40);
+LV_FONT_DECLARE(font_ui_64);
+LV_FONT_DECLARE(font_ui_96);
+
+// JC1060P470: 7" IPS, 1024x600 (landscape), colour. Built with UI_PROFILE_LCD as well.
+const Metrics M = {
+    1024, 600,
+    8, 8, 1008, 164, 14, 18,  // band
+    178, 220,                 // middle row
+    402, 170,                 // graph
+    420,                      // middle column (the glucose value); the sides are 302 each
+    573, 12,                  // error strip
+    190,                      // tallH
+    150, 124,                 // arrow box, length
+    160, 120, 126, 6, 3, 6,   // freshness bar
+    72, 18, 12, 32,           // graph margins
+    5, 4, 9, 8, 12, 40, 8, 5,  // graph strokes and labels
+    &font_ui_20, &font_ui_24, &font_ui_32, &font_ui_40, &font_ui_64, &font_big_160, &font_big_128,
+    &font_ui_96, &font_big_184,
+    360,
+};
+
+#elif defined(UI_PROFILE_LCD)
 
 LV_FONT_DECLARE(font_lcd_12);
 LV_FONT_DECLARE(font_lcd_13);

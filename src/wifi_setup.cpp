@@ -15,8 +15,30 @@
 static const unsigned long JOIN_TIMEOUT_MS = 20000;
 static const unsigned long PROMPT_TIMEOUT_MS = 60000;  // then retry automatically
 
+// Where the network chosen in the setup portal is kept.
+#if defined(ARDUINO) && defined(BOARD_JC1060P470)
+// This board's radio is a second chip (ESP-Hosted), and there the Arduino core keeps the WiFi settings in RAM
+// only: they are gone after a restart. So the panel keeps them in its own flash.
+static String savedSsid(WiFiManager&) { return cfgGet("wifi_ssid"); }
+static void beginSaved() { WiFi.begin(cfgGet("wifi_ssid").c_str(), cfgGet("wifi_pass").c_str()); }
+static void rememberNetwork() {
+  cfgSet("wifi_ssid", WiFi.SSID());
+  cfgSet("wifi_pass", WiFi.psk());
+}
+static void forgetNetwork() {
+  cfgSet("wifi_ssid", "");
+  cfgSet("wifi_pass", "");
+}
+#else
+// The WiFi library saves them itself.
+static String savedSsid(WiFiManager& wm) { return wm.getWiFiIsSaved() ? wm.getWiFiSSID() : String(); }
+static void beginSaved() { WiFi.begin(); }
+static void rememberNetwork() {}
+static void forgetNetwork() {}
+#endif
+
 static bool tryJoinSaved() {
-  WiFi.begin();  // stored credentials
+  beginSaved();
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < JOIN_TIMEOUT_MS) delay(200);
   return WiFi.status() == WL_CONNECTED;
@@ -58,19 +80,25 @@ static String hotspotPassword() {
 static void showPortalScreen(WiFiManager*) { uiShowPortal(hotspotPassword()); }
 
 bool wifiConnect() {
+#if defined(ARDUINO) && defined(BOARD_JC1060P470)
+  // The ESP32-P4 has no radio: WiFi goes through the board's ESP32-C6 over SDIO (clk, cmd, d0-d3, reset).
+  WiFi.setPins(18, 19, 14, 15, 16, 17, 54);
+#endif
   WiFi.mode(WIFI_STA);
   WiFiManager wm;
   bool ok = false;
-  while (wm.getWiFiIsSaved()) {
+  for (String ssid = savedSsid(wm); ssid.length(); ssid = savedSsid(wm)) {
     if (tryJoinSaved()) { ok = true; break; }
-    if (askEraseCredentials(wm.getWiFiSSID())) {
+    if (askEraseCredentials(ssid)) {
       wm.resetSettings();  // falls through to the hotspot/portal below
+      forgetNetwork();
       break;
     }
   }
   if (!ok) {
     wm.setAPCallback(showPortalScreen);
     ok = wm.autoConnect(AP_NAME, hotspotPassword().c_str());  // WPA2 hotspot, captive portal
+    if (ok) rememberNetwork();
   }
   if (ok) {
     String ip = WiFi.localIP().toString();
@@ -86,7 +114,7 @@ void wifiSuspend() { WiFi.mode(WIFI_OFF); }
 
 bool wifiResume(unsigned long timeoutMs) {
   WiFi.mode(WIFI_STA);
-  WiFi.begin();  // the credentials saved by the setup portal
+  beginSaved();  // the credentials saved by the setup portal
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < timeoutMs) delay(50);
   return WiFi.status() == WL_CONNECTED;
@@ -98,6 +126,7 @@ void wifiEraseAndRestart() {
   delay(500);
   WiFiManager wm;
   wm.resetSettings();
+  forgetNetwork();
   ESP.restart();
   while (true) delay(1000);  // ESP.restart() does not return on the device
 }

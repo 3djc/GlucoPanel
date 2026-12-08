@@ -1,11 +1,12 @@
 # GlucoPanel
 
-Glucose display firmware for ESP32-S3 boards: it shows your current glucose, trend and statistics from Dexcom Share, LibreLinkUp or Nightscout. It supports two displays (two *profiles* of the same code):
+Glucose display firmware for ESP32-S3 and ESP32-P4 boards: it shows your current glucose, trend and statistics from Dexcom Share, LibreLinkUp or Nightscout. It supports three displays, built from the same code:
 
 | Profile | Hardware | Screen | Input |
 | --- | --- | --- | --- |
 | e-paper (default) | Seeed **reTerminal E1001** (ESP32-S3) | 7.5" 800×480, black and white, partial refresh | two buttons on the back |
 | colour LCD | Guition **JC3248W535** (ESP32-S3, 16 MB flash, 8 MB PSRAM) | 3.5" 480×320, colour, capacitive touch | touch screen |
+| colour LCD | Guition **JC1060P470C-I-W-Y** (ESP32-P4, 16 MB flash, 32 MB PSRAM, ESP32-C6 for WiFi) | 7" 1024×600, colour, capacitive touch | touch screen |
 
 ![GlucoPanel dashboard in the simulator, with mock data](docs/screenshot.png)
 

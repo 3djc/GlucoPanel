@@ -116,8 +116,12 @@ void EPaper::drawPixel(int x, int y, uint16_t c) {
   if (x >= 0 && y >= 0 && x < SIM_W && y < SIM_H) fb_[y * SIM_W + x] = c & 0xF;
 }
 #else
-// ---- colour LCD stand-in (JC3248W535): an SDL window, the mouse is the touch screen ----
-static const int LCD_W = 480, LCD_H = 320;
+// ---- colour LCD stand-in: an SDL window, the mouse is the touch screen ----
+#ifdef BOARD_JC1060P470
+static const int LCD_W = 1024, LCD_H = 600;
+#else
+static const int LCD_W = 480, LCD_H = 320;  // JC3248W535
+#endif
 static uint16_t lcdFb[LCD_W * LCD_H];
 static int lcdBacklight = 100;  // percent; the sim dims the picture to show it
 

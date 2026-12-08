@@ -11,7 +11,7 @@ import json
 import os
 import sys
 
-BOARDS = ["reterminal_e1001", "jc3248w535"]
+BOARDS = ["reterminal_e1001", "jc3248w535", "jc1060p470"]
 
 dist, tag, repo = sys.argv[1:4]
 manifest = {"version": tag.lstrip("v")}

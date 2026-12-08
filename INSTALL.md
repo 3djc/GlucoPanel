@@ -10,6 +10,7 @@ Read the [medical disclaimer](README.md#medical-disclaimer) first. GlucoPanel is
 | --- | --- |
 | Seeed reTerminal **E1001** (7.5" e-paper, 800×480, black and white) | `reterminal-e1001` |
 | Guition **JC3248W535** (3.5" colour touch LCD, 480×320) | `jc3248w535` |
+| Guition **JC1060P470C-I-W-Y** (7" colour touch LCD, 1024×600, ESP32-P4) | `jc1060p470` |
 
 Use the files that match your device. They are not interchangeable.
 
@@ -29,7 +30,7 @@ Download the files for your device from the [latest release](https://github.com/
 | `glucopanel-<device>-full.bin` | **First install.** Complete image (bootloader, partition table, app), flashed at `0x0`. It erases the saved settings. |
 | `glucopanel-<device>-update.bin` | **Update.** The app only, flashed at `0x10000`. Saved WiFi and settings are kept. |
 
-`<device>` is `reterminal-e1001` or `jc3248w535`. `SHA256SUMS.txt` lists the checksums; verify them with `shasum -a 256 -c SHA256SUMS.txt`.
+`<device>` is `reterminal-e1001`, `jc3248w535` or `jc1060p470`. `SHA256SUMS.txt` lists the checksums; verify them with `shasum -a 256 -c SHA256SUMS.txt`.
 
 Plug the device in, then flash with esptool (v5; with v4 write `write_flash`):
 
@@ -40,6 +41,8 @@ esptool --chip esp32s3 write-flash 0x0 glucopanel-jc3248w535-full.bin
 # Later update
 esptool --chip esp32s3 write-flash 0x10000 glucopanel-jc3248w535-update.bin
 ```
+
+The JC1060P470 has an ESP32-P4: write `--chip esp32p4` instead of `--chip esp32s3` in every command of this guide. Its WiFi comes from a second chip (an ESP32-C6) with its own firmware, which these files do not touch; if the panel cannot start WiFi, that firmware may need updating with Espressif's ESP-Hosted tools. The build needs an ESP32-P4 of revision 3 or later.
 
 esptool finds the port by itself; if it finds several or none, add `--port /dev/cu.usbmodem1101` (macOS), `/dev/ttyACM0` (Linux) or `COM5` (Windows).
 
@@ -90,7 +93,7 @@ The full list of settings is in the [README](README.md#settings-page).
 
 ## Everyday use
 
-| | reTerminal E1001 | JC3248W535 |
+| | reTerminal E1001 | JC3248W535 and JC1060P470 |
 | --- | --- | --- |
 | Show the settings QR code and a new code | Short press the green button (KEY0) | Tap the screen |
 | Erase the saved WiFi and start setup again | Hold the green button for 3 s | Open the settings screen, hold "Hold 3 s to erase the WiFi" |
