@@ -31,7 +31,7 @@ PlatformIO finds the serial port by itself; pass `--upload-port` if it does not.
 
 ## Notes for the JC3248W535
 
-- It needs the pioarduino platform (Arduino core 3.x) and GFX Library for Arduino **1.6.9**; older versions do not compile against core 3.3 (error about `spiFrequencyToClockDiv`). Do not change them in `platformio.ini`.
+- It needs the pioarduino platform, pinned to **55.03.312** (Arduino core 3.3) for both LCD boards because the `stable` link moved to core 4.0, where the display library does not compile, and GFX Library for Arduino **1.6.9**; older versions do not compile against core 3.3 (error about `spiFrequencyToClockDiv`). Do not change them in `platformio.ini`.
 - The environment sets `ARDUINO_USB_MODE=1`, so the chip's own USB-Serial-JTAG is used. With Arduino's TinyUSB serial instead, `esptool` cannot reset the chip and every upload would need the BOOT button.
 - `tools/bringup_jc3248w535/` is a small standalone test (colour bars, touch coordinates, a `B` serial command that reboots into the bootloader).
 - The display is pushed as a full frame (~50 ms); some batches of this panel ignore partial window updates. Touch is read over I2C (address 0x3B); a touch counts as released after 150 ms without a point.
